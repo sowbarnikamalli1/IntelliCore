@@ -1,87 +1,188 @@
-# IntelliCore — Enterprise API Management & Security Platform
+# IntelliCore – Enterprise API Management & Security Platform
 
-> A production-grade platform for registering, securing, rate-limiting, and monitoring APIs — built with Spring Boot 3, React 18, PostgreSQL, Redis, and Docker.
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-brightgreen)
+![React](https://img.shields.io/badge/React-18-blue)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-blue)
+![Redis](https://img.shields.io/badge/Redis-7-red)
+![License](https://img.shields.io/badge/License-Not%20Specified-lightgrey)
 
----
+IntelliCore is an enterprise-oriented API management and security platform designed to manage APIs, secure access, monitor traffic, and analyze application performance through a centralized dashboard.
 
-## 🚀 Quick Start (Local Development)
+The platform combines a Spring Boot backend with a React frontend and integrates PostgreSQL and Redis for data persistence and performance-oriented operations.
 
-### Prerequisites
+## Key Features
 
-| Tool | Required Version | Download |
-|------|-----------------|---------|
-| JDK | 21+ | [adoptium.net](https://adoptium.net) |
-| Maven | 3.9+ | bundled (use `mvnw`) |
-| Node.js | 20+ | [nodejs.org](https://nodejs.org) |
-| npm | 10+ | bundled with Node |
-| PostgreSQL | 16+ | [postgresql.org](https://postgresql.org) |
-| Redis | 7+ | [redis.io](https://redis.io) |
-| Docker Desktop | latest | [docker.com](https://docker.com) |
+### Authentication and Authorization
+- JWT-based authentication.
+- Access and refresh token support.
+- Role-based access control (RBAC).
+- User registration and login.
+- Password management.
 
----
+### API Management
+- Centralized API registration and management.
+- API configuration and activation.
+- API registry and gateway endpoints.
+- API lifecycle management.
 
-## Option A: Run with Docker Compose (Recommended)
+### API Key Management
+- API key generation and management.
+- API key revocation.
+- Secure API access management.
+
+### Rate Limiting
+- Redis-backed rate-limiting integration.
+- Request control and traffic protection.
+
+### Monitoring and Analytics
+- API request monitoring.
+- Traffic analytics and visualizations.
+- Error-rate and response-time metrics.
+- Top API usage statistics.
+- Security event monitoring.
+- Audit logging.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Java 21, Spring Boot 3.3.4 |
+| Frontend | React, JavaScript, Vite |
+| UI | Material UI |
+| Database | PostgreSQL |
+| Caching / Rate Limiting | Redis |
+| Authentication | Spring Security, JWT |
+| API Documentation | Swagger / OpenAPI |
+| Build Tool | Maven |
+| Charts | Recharts |
+| Testing | JUnit, Spring Boot Test |
+| Containerization | Docker |
+
+## Architecture
+
+```text
+                 React Frontend
+                       |
+                       | REST API
+                       |
+                Spring Boot Backend
+                       |
+          +------------+-------------+
+          |            |             |
+     Spring Security  API Gateway  Analytics
+          |            |             |
+          +------------+-------------+
+                       |
+             +---------+---------+
+             |                   |
+         PostgreSQL            Redis
+         Persistent Data      Rate Limiting
+```
+
+## Project Structure
+
+```text
+IntelliCore/
+│
+├── src/
+│   ├── main/
+│   │   ├── java/com/intellicore/
+│   │   │   ├── config/
+│   │   │   ├── controller/
+│   │   │   ├── service/
+│   │   │   ├── repository/
+│   │   │   ├── entity/
+│   │   │   ├── dto/
+│   │   │   └── security/
+│   │   └── resources/
+│   │       └── application.properties
+│   │
+│   └── test/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── context/
+│   └── package.json
+│
+├── .env.example
+├── .gitignore
+├── pom.xml
+└── README.md
+```
+
+## Prerequisites
+
+Install the following before running the application:
+
+- Java 21
+- Maven 3.9+
+- Node.js and npm
+- PostgreSQL
+- Docker Desktop
+- Redis 7
+
+## Getting Started
+
+### 1. Clone the Repository
 
 ```bash
-# 1. Clone the repo
-git clone <repo-url>
-cd intellicore
-
-# 2. Copy environment template
-copy .env.example .env
-# Edit .env and set your secrets
-
-# 3. Start everything
-docker-compose up -d
-
-# Backend:   http://localhost:8080
-# Frontend:  http://localhost:3000
-# Swagger:   http://localhost:8080/swagger-ui.html
-# Prometheus:http://localhost:9090
-# Grafana:   http://localhost:3001  (admin/admin)
+git clone https://github.com/YOUR_USERNAME/IntelliCore.git
+cd IntelliCore
 ```
 
----
+### 2. Configure Environment Variables
 
-## Option B: Run Locally (IntelliJ IDEA)
+Create a `.env` file in the project root using `.env.example` as a reference.
 
-### 1. Set up PostgreSQL
+Configure your local PostgreSQL connection and JWT secret.
 
-```sql
--- Run in psql or pgAdmin
-CREATE DATABASE intellicore;
-CREATE USER intellicore_user WITH PASSWORD 'your_password';
-GRANT ALL PRIVILEGES ON DATABASE intellicore TO intellicore_user;
+**Never commit `.env` or expose database credentials, API keys, or JWT secrets.**
+
+### 3. Start Redis
+
+```bash
+docker run -d \
+  --name intellicore-redis \
+  --restart unless-stopped \
+  -p 6379:6379 \
+  redis:7-alpine
 ```
 
-### 2. Configure environment variables in IntelliJ IDEA
+### 4. Start the Backend
 
-Go to: **Run > Edit Configurations > IntelliCoreApplication > Environment variables**
+From the project root:
 
-Add these variables:
-```
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=intellicore
-DB_USERNAME=intellicore_user
-DB_PASSWORD=your_password
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=
-JWT_SECRET=GenerateASecure256BitRandomStringHere
+```bash
+mvn spring-boot:run
 ```
 
-### 3. Start the backend
+Backend URL:
 
-In IntelliJ IDEA:
-- Open the project (`intellicore/` directory)
-- Wait for Maven to download dependencies (bottom progress bar)
-- Run `IntelliCoreApplication.java` → Right-click → **Run**
+```text
+http://localhost:8081
+```
 
-Backend starts at: **http://localhost:8080**  
-Swagger UI at: **http://localhost:8080/swagger-ui.html**
+### 5. Access API Documentation
 
-### 4. Start the frontend
+Swagger UI:
+
+```text
+http://localhost:8081/swagger-ui.html
+```
+
+OpenAPI documentation:
+
+```text
+http://localhost:8081/api-docs
+```
+
+### 6. Start the Frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
@@ -89,116 +190,45 @@ npm install
 npm run dev
 ```
 
-Frontend starts at: **http://localhost:5173**
+Open the frontend URL printed by Vite, typically:
 
----
-
-## 🔑 First Steps After Startup
-
-1. Open **http://localhost:5173** (or 3000 with Docker)
-2. Click **Register** to create your first account (gets DEVELOPER role)
-3. Log in and explore the dashboard
-4. Register an API definition in **API Management**
-5. Generate an API key in **API Keys**
-6. Route requests through the gateway: `GET /gateway/{apiName}/your/path`
-
----
-
-## 📐 Project Structure
-
-```
-intellicore/
-├── src/main/java/com/intellicore/
-│   ├── IntelliCoreApplication.java   # Entry point
-│   ├── config/                        # Security, Redis, OpenAPI, DataInit
-│   ├── controller/                    # REST controllers
-│   ├── service/                       # Business logic
-│   ├── repository/                    # Spring Data JPA repos
-│   ├── entity/                        # JPA entities
-│   ├── dto/request/                   # Request DTOs
-│   ├── dto/response/                  # Response DTOs
-│   ├── security/                      # JWT, UserDetails, filters
-│   ├── gateway/                       # API gateway + SSRF protection
-│   ├── ratelimit/                     # Redis rate limiter
-│   ├── analytics/                     # (see AnalyticsService)
-│   ├── audit/                         # (see AuditService)
-│   └── exception/                     # Global error handling
-├── frontend/
-│   ├── src/
-│   │   ├── pages/                     # React page components
-│   │   ├── components/                # Shared UI components
-│   │   ├── services/api.js            # Axios API client
-│   │   └── contexts/AuthContext.jsx   # Auth state
-│   └── vite.config.js
-├── docker/
-│   ├── Dockerfile.backend
-│   ├── Dockerfile.frontend
-│   ├── nginx.conf
-│   └── prometheus.yml
-├── docker-compose.yml
-├── .env.example
-└── docs/
+```text
+http://localhost:5173
 ```
 
----
+## Testing
 
-## 🧪 Running Tests
+Run backend tests:
 
 ```bash
-# Backend unit + integration tests (uses H2 in-memory DB)
-mvn test
-
-# Frontend lint
-cd frontend && npm run lint
+mvn clean test
 ```
 
----
+The current backend test suite has passed **18 tests with zero failures** in the development environment.
 
-## 📊 API Endpoints Summary
+## Security Notes
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| POST | `/api/auth/register` | Public | Register new user |
-| POST | `/api/auth/login` | Public | Login, get tokens |
-| POST | `/api/auth/refresh` | Public | Refresh access token |
-| POST | `/api/auth/logout` | JWT | Logout |
-| GET | `/api/users/me` | JWT | Current user profile |
-| GET | `/api/users` | ADMIN | List all users |
-| GET/POST | `/api/apis` | JWT | API management |
-| GET/POST | `/api/keys` | JWT | API key management |
-| `*` | `/gateway/{name}/**` | JWT | Proxy to upstream API |
-| GET | `/api/analytics/overview` | JWT | Dashboard metrics |
-| GET | `/api/audit-logs` | ADMIN/DEV | Audit trail |
-| GET | `/actuator/health` | Public | Health check |
-| GET | `/swagger-ui.html` | Public | API docs |
+- Keep environment variables outside version control.
+- Use strong JWT secrets.
+- Never share access tokens or API keys.
+- Apply role-based access control to protected endpoints.
+- Use HTTPS in production deployments.
+- Configure production database credentials securely.
 
----
+## Future Enhancements
 
-## 🔒 Security Model
+- Advanced API gateway policies.
+- Enhanced threat detection and anomaly analysis.
+- Production-ready Docker Compose deployment.
+- Prometheus and Grafana monitoring.
+- Automated CI/CD pipeline.
+- Comprehensive integration and load testing.
 
-- **Passwords**: BCrypt (strength 12) — never stored in plain text
-- **API Keys**: SHA-256 hashed — raw key shown once only
-- **JWT**: HS256, 15-minute access tokens + 7-day refresh tokens with rotation
-- **SSRF**: Gateway blocks requests to private IP ranges
-- **Rate Limiting**: Redis sliding window counter per API + IP
-- **RBAC**: ADMIN > DEVELOPER > VIEWER role hierarchy
+## Author
 
----
+Developed as a software engineering project to explore enterprise backend development, API security, distributed caching, and full-stack application architecture.
 
-## 🛠 Tech Stack
+## Project Status
 
-| Layer | Technology |
-|-------|-----------|
-| Backend | Java 21, Spring Boot 3.3, Spring Security, Spring Data JPA |
-| Database | PostgreSQL 16, Hibernate ORM |
-| Cache/Rate Limit | Redis 7 |
-| Auth | JWT (JJWT 0.12), BCrypt |
-| API Docs | SpringDoc OpenAPI 3 |
-| Metrics | Micrometer + Prometheus + Grafana |
-| Frontend | React 18, Vite 5, Material UI 6 |
-| Charts | Recharts |
-| HTTP Client | Axios |
-| Routing | React Router 6 |
-| Container | Docker, Docker Compose |
-| CI/CD | GitHub Actions |
-"# IntelliCore" 
+Active development.
+
